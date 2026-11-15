@@ -1,0 +1,522 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"></head><body>
+<title>おもウラ アプリデモ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 星図の部屋。背景で黄道十二宮の輪がゆっくり回り、左に「3人のAI占い師」、右にホログラムのスマホ。夜で固定した単一テーマ */
+:root{
+  --void:#070a18;        /* 宇宙 */
+  --night:#0d1226;       /* 面 */
+  --glass:rgba(18,25,52,.78);
+  --line:rgba(140,170,255,.18);
+  --ink:#eef0f8;
+  --dim:#9aa3c2;
+  --gold:#e9c27a;        /* 灯り・占星の金 */
+  --cyan:#7fe3ff;        /* ホログラム */
+  --gold-soft:rgba(233,194,122,.13);
+  --cyan-soft:rgba(127,227,255,.12);
+  --you:#2b3770;
+  --warn:#ff9d8a;
+  --c:var(--gold);       /* 選んだキャラの色（JSで差し替え） */
+  --display:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{
+  background:var(--void);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 48px;position:relative;overflow-x:hidden;
+}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.zodiac{position:fixed;z-index:0;pointer-events:none;width:min(1100px,160vw);aspect-ratio:1;left:58%;top:50%;transform:translate(-50%,-50%);opacity:.5}
+.zodiac svg{width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){.zodiac svg{animation:spin 240s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:52px;align-items:start}
+@media (max-width:940px){.wrap{grid-template-columns:minmax(0,1fr);gap:36px}.notes{order:2}}
+
+.hud{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.notes{min-width:0;padding-top:18px}
+.notes h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.3;margin:.35em 0 .45em;text-wrap:balance;
+  background:linear-gradient(100deg,#fff 10%,var(--gold) 60%,#fff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.notes>p{color:var(--dim);max-width:36em;margin:0 0 1em}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 8px}
+@media (max-width:520px){.cast{grid-template-columns:minmax(0,1fr)}}
+.who{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--glass);min-width:0}
+.who .pic{aspect-ratio:1;position:relative;background:radial-gradient(circle at 50% 40%,var(--hc,#e9c27a) 0%,transparent 62%),var(--night)}
+.who .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.who .pic::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(127,227,255,.06) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+.who .meta{padding:10px 12px 12px}
+.who .nm{font-family:var(--display);font-size:20px;font-weight:700;color:var(--hc)}
+.who .rl{font-size:12px;color:var(--dim)}
+.who .line{font-size:13px;margin-top:6px}
+.flow{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px;max-width:36em}
+.flow li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;align-items:baseline}
+.flow .n{font-family:var(--mono);color:var(--cyan);font-size:12px}
+.flow b{font-weight:500}
+.flow span{display:block;color:var(--dim);font-size:13.5px}
+.caveat{margin-top:24px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px;max-width:40em}
+
+/* スマホ */
+.phone{position:relative;width:100%;max-width:410px;margin:0 auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(233,194,122,.35);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;height:780px;max-height:calc(100vh - 40px);min-height:620px;
+  box-shadow:0 0 0 1px rgba(127,227,255,.08) inset,0 0 60px rgba(127,227,255,.10),0 40px 90px rgba(0,0,0,.6)}
+@media (max-width:940px){.phone{height:740px;max-height:none}}
+.bar{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+.bar .name{font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:.1em}
+.bar .tag{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(127,227,255,.5);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{all:unset;cursor:pointer;text-align:center;padding:9px 2px;font-size:12.5px;color:var(--dim);border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--c)}
+.tabs button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.screen{flex:1;overflow-y:auto;padding:18px;min-height:0}
+
+/* ホログラムの顔 */
+.holo{position:relative;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--hc,var(--c)) 0%,#141a36 70%);box-shadow:0 0 0 1px var(--hc,var(--c)),0 0 22px color-mix(in srgb,var(--hc,var(--c)) 45%,transparent)}
+.holo img{width:100%;height:100%;object-fit:cover;display:block}
+.holo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(127,227,255,.10) 0 1px,transparent 1px 3px)}
+.holo.lg{width:64px;height:64px}.holo.sm{width:30px;height:30px}
+
+/* 選ぶ */
+.pick-title{font-family:var(--display);font-size:22px;line-height:1.55;margin:4px 0 4px;text-wrap:balance}
+.pick{display:grid;gap:10px;margin-top:14px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:rgba(7,10,24,.5)}
+.opt:hover{border-color:var(--hc)}
+.opt[aria-pressed="true"]{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 10%,rgba(7,10,24,.5))}
+.opt:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.opt .nm{font-family:var(--display);font-size:18px;font-weight:700;color:var(--hc)}
+.opt .rl{font-size:12px;color:var(--dim)}
+.opt .q{font-size:13px;margin-top:2px}
+.ai-note{font-size:12px;color:var(--dim);background:var(--cyan-soft);border:1px solid rgba(127,227,255,.2);border-radius:12px;padding:8px 12px;margin-top:14px}
+
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;font-family:var(--mono);letter-spacing:.08em}
+input[type=date],textarea{width:100%;font:inherit;color:var(--ink);background:rgba(7,10,24,.7);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px;background:linear-gradient(120deg,var(--gold),#f6dca6);color:#14131c;font-weight:700;border-radius:999px;padding:11px 20px;font-size:14px;text-align:center;box-shadow:0 0 18px rgba(233,194,122,.35)}
+.btn.ghost{background:transparent;color:var(--c);border:1px solid var(--c);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>div{flex:1;min-width:150px}
+
+/* 診断 */
+.chart{position:relative;margin:18px auto 6px;width:220px;max-width:100%;aspect-ratio:1}
+.chart svg{width:100%;height:100%;overflow:visible}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.readout>div{border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:rgba(7,10,24,.5);min-width:0}
+.readout .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--cyan)}
+.readout .v{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.card{background:rgba(7,10,24,.6);border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;min-width:0;overflow-wrap:anywhere}
+.card h3{font-family:var(--display);font-size:16px;margin:0 0 6px;color:var(--c);font-weight:700}
+.card p{margin:0;white-space:pre-wrap}
+.muted{font-size:12px;color:var(--dim)}
+.stack{display:grid;gap:12px}
+
+/* チャット */
+.chat-head{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.chat-head .nm{font-family:var(--display);font-weight:700;color:var(--c);font-size:17px}
+.chat-head .rl{font-size:12px;color:var(--dim)}
+.chat{display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.msg .b{padding:9px 13px;border-radius:16px;white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+.msg.ai .b{background:rgba(7,10,24,.65);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-top-left-radius:4px;max-width:84%}
+.msg.me{justify-content:flex-end}
+.msg.me .b{background:var(--you);border-top-right-radius:4px;max-width:82%}
+.thinking{color:var(--dim);font-size:13px;font-family:var(--mono);letter-spacing:.06em}
+.composer{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:end}
+.composer textarea{resize:none;height:44px;min-height:44px}
+.composer .btn{padding:10px 16px}
+.limit{font-size:11.5px;color:var(--dim);text-align:center;font-family:var(--mono)}
+.crisis{border-color:var(--warn);background:rgba(255,157,138,.07)}
+.crisis h3{color:var(--warn)}
+.tel{font-family:var(--mono);font-size:21px;letter-spacing:.06em;user-select:all}
+
+/* 鑑定 */
+.price .yen{font-family:var(--display);font-size:28px}
+.price ul{margin:4px 0 8px;padding-left:1.2em;color:var(--dim);font-size:13.5px}
+.report{display:grid;gap:12px;margin-top:16px}
+.report .card::before{content:attr(data-k);position:absolute;top:10px;right:14px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--cyan);opacity:.8}
+.path{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.path:first-of-type{border-top:0;padding-top:0}
+.path b{font-weight:500}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fade .6s ease both}@keyframes fade{from{opacity:.15;transform:translateY(5px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+  .chart .ring{animation:spin 60s linear infinite;transform-origin:50% 50%}
+  .scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(127,227,255,.08) 48%,transparent 52%);background-size:100% 240%;animation:scan 6s linear infinite}
+  @keyframes scan{from{background-position:0 120%}to{background-position:0 -120%}}}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="zodiac" aria-hidden="true"><svg viewBox="-500 -500 1000 1000" id="zod"></svg></div>
+
+<div class="wrap">
+  <section class="notes">
+    <div class="hud">Omoura · AI fortune tellers · prototype</div>
+    <h1>本当の私を知られても、嫌われない場所。</h1>
+    <p>AIが自分で占う3人の占い師から、話したい相手を選んで相談できるアプリの試作です。右の画面で、選ぶ・診断・相談・鑑定書までの流れを試せます（公開デモ版では、返事は見本の文章です）。</p>
+    <div class="cast" id="cast"></div>
+    <ol class="flow">
+      <li><span class="n">01</span><div><b>占い師を選ぶ</b><span>年齢と温度の違う3人。全員AIだと最初から見せる</span></div></li>
+      <li><span class="n">02</span><div><b>無料の生年月日診断</b><span>星座・太陽の位置・日干から、「あなたの魅力の正体」を一言にする（入口）</span></div></li>
+      <li><span class="n">03</span><div><b>相談する</b><span>気持ちは受け止め、未来や相手の気持ちは断定しない。希望と注意を両方言う</span></div></li>
+      <li><span class="n">04</span><div><b>個別鑑定（有料の想定）</b><span>料金と、どこで終わるかを先に見せる。時間で課金しない</span></div></li>
+    </ol>
+    <p class="caveat">仮のもの：アプリ名「おもウラ」と3人の名前・絵は仮。絵はAIの画像生成で作りました。占いの中身（星座・日干）は、占術の専門家による監修前の見本です。料金は未定。占いはエンタメとして提供し、危ない相談が来た時は占いを止めて相談窓口を案内します。</p>
+  </section>
+
+  <div class="phone" role="application" aria-label="おもウラ アプリの画面">
+    <div class="scan" aria-hidden="true"></div>
+    <div class="bar"><div class="holo sm" id="bar-face"></div><div class="name">おもウラ</div><div class="tag">AI · 占い</div></div>
+    <div class="tabs" role="tablist" aria-label="画面">
+      <button id="tab-pick" role="tab" aria-selected="true" aria-controls="v-pick" tabindex="0" data-view="pick">選ぶ</button>
+      <button id="tab-shindan" role="tab" aria-selected="false" aria-controls="v-shindan" tabindex="-1" data-view="shindan">無料診断</button>
+      <button id="tab-soudan" role="tab" aria-selected="false" aria-controls="v-soudan" tabindex="-1" data-view="soudan">相談</button>
+      <button id="tab-kantei" role="tab" aria-selected="false" aria-controls="v-kantei" tabindex="-1" data-view="kantei">個別鑑定</button>
+    </div>
+
+    <div class="screen" id="v-pick" role="tabpanel" aria-labelledby="tab-pick" tabindex="-1">
+      <div class="hud">Choose your reader</div>
+      <div class="pick-title">自分のこと、うまく説明できない夜はありませんか。今夜は、誰に話す？</div>
+      <div class="pick" id="pick"></div>
+      <div class="ai-note">3人ともAIです。占いはエンタメとしてお楽しみください。相談の中身が、知り合いに知られることはありません。</div>
+    </div>
+
+    <div class="screen" id="v-shindan" role="tabpanel" aria-labelledby="tab-shindan" tabindex="-1" hidden>
+      <form id="f-birth" class="row">
+        <div><label for="birth">BIRTH DATE ／ 生年月日</label><input type="date" id="birth" value="2003-08-21" min="1920-01-01" max="2015-12-31" required></div>
+        <button class="btn" id="b-shindan" type="submit">魅力の正体を見る</button>
+      </form>
+      <div class="chart"><svg viewBox="-110 -110 220 220" id="chart"></svg></div>
+      <div class="readout" id="readout"></div>
+      <div class="stack" id="r-shindan"></div>
+    </div>
+
+    <div class="screen" id="v-soudan" role="tabpanel" aria-labelledby="tab-soudan" tabindex="-1" hidden>
+      <div class="chat-head" id="chat-head"></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+    </div>
+    <div class="composer" id="composer" hidden>
+      <textarea id="ask" placeholder="誰にも言えていないこと、ここで話してみて" aria-label="相談を書く"></textarea>
+      <button class="btn" id="send" type="button">送る</button>
+    </div>
+
+    <div class="screen" id="v-kantei" role="tabpanel" aria-labelledby="tab-kantei" tabindex="-1" hidden>
+      <div class="card price">
+        <h3>個別鑑定</h3>
+        <div class="yen">¥ ―（料金は未定）</div>
+        <ul>
+          <li>1回で終わります。時間で課金しません。延長もありません</li>
+          <li>受け取るもの：本質の言葉／気持ちの整理／選べる道と注意点／次の一歩</li>
+          <li>未来や相手の気持ちを保証することはしません</li>
+        </ul>
+        <div class="muted">デモなので、支払いなしで鑑定書を作れます。相談で話した内容と生年月日を使います。</div>
+        <div style="margin-top:10px"><button class="btn" id="b-kantei" type="button">鑑定書を作る（デモ）</button></div>
+      </div>
+      <div class="report" id="r-kantei"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- 3人（仮） ----------
+  const CAST = [
+    {id:"yoru", name:"ヨル", color:"#e9c27a", role:"同い年 ／ やさしく見抜く", art:"四柱推命",
+     hello:"うまく説明できなくて大丈夫。そのまま話して。",
+     voice:"同い年の幼なじみ。言わなくても分かってくれて、嘘は言わない。やわらかいタメ口。相手の本音にそっと触れる。",
+     reply:"そっか、ずっと一人で抱えてたんだね。言葉にしてくれただけで、もう半分は進んでるよ。"},
+    {id:"shion", name:"シオン", color:"#7fe3ff", role:"年上 ／ 冷静に整理する", art:"西洋占星術",
+     hello:"焦らなくていい。まず、何が一番引っかかっているか教えてくれるかな。",
+     voice:"30代前半の落ち着いた年上の男性。丁寧で静かな話し方（です・ます調を基本に、ときどきやわらかく）。感情を受け止めたうえで、状況を順序立てて整理する。",
+     reply:"話してくれてありがとう。気持ちと事実を分けてみると、少し見え方が変わるかもしれません。"},
+    {id:"asahi", name:"アサヒ", color:"#ffa36b", role:"年下 ／ 熱く背中を押す", art:"タロット",
+     hello:"来てくれてありがと！今日はどんなこと抱えてる？",
+     voice:"18歳くらいの年下の男の子。明るくまっすぐで熱い。タメ口で、相手の良いところを本気で言う。ただし無責任に『絶対大丈夫』とは言わない。",
+     reply:"それ、めっちゃ頑張ってきた証拠じゃん。ちゃんと向き合ってるの、かっこいいよ。"}
+  ];
+  const IMG = id => `img/${id}.jpg`;
+  let cur = CAST[0];
+
+  function face(c, size){
+    const d = document.createElement("div"); d.className = "holo " + size; d.style.setProperty("--hc", c.color);
+    const im = new Image(); im.alt = ""; im.src = IMG(c.id); im.onerror = () => im.remove(); d.append(im);
+    return d;
+  }
+  function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  // 左の3人
+  const castBox = document.getElementById("cast");
+  CAST.forEach(c => {
+    const w = el("div","who"); w.style.setProperty("--hc", c.color);
+    const pic = el("div","pic"); const im = new Image(); im.alt = c.name+"の絵（仮）"; im.src = IMG(c.id); im.onerror=()=>im.remove(); pic.append(im);
+    const m = el("div","meta"); m.append(el("div","nm",c.name), el("div","rl",`${c.role}・${c.art}`), el("div","line","「"+c.hello+"」"));
+    w.append(pic, m); castBox.append(w);
+  });
+
+  // 選ぶ
+  const pick = document.getElementById("pick");
+  function setCast(c){
+    cur = c;
+    document.documentElement.style.setProperty("--c", c.color);
+    pick.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", String(o.dataset.id===c.id)));
+    const bf = document.getElementById("bar-face"); bf.replaceWith(Object.assign(face(c,"sm"),{id:"bar-face"}));
+  }
+  CAST.forEach(c => {
+    const o = el("button","opt"); o.type="button"; o.dataset.id=c.id; o.style.setProperty("--hc", c.color);
+    const t = el("div"); t.append(el("div","nm",c.name), el("div","rl",`${c.role}・${c.art}`), el("div","q","「"+c.hello+"」"));
+    o.append(face(c,"lg"), t);
+    o.addEventListener("click", () => { setCast(c); resetChat(); show("shindan", true); });
+    pick.append(o);
+  });
+  setCast(CAST[0]);
+
+  // ---------- 占術の材料（見本・監修前） ----------
+  const STEMS = [
+    {k:"甲",img:"大きな木",t:"まっすぐ伸びる芯の強さ"},{k:"乙",img:"草花",t:"しなやかに周りと結びつく力"},
+    {k:"丙",img:"太陽",t:"そこにいるだけで場を明るくする力"},{k:"丁",img:"灯火",t:"近くの人を静かに温める力"},
+    {k:"戊",img:"山",t:"動じずに人を受け止める器"},{k:"己",img:"田畑",t:"人を育て、実らせる面倒見のよさ"},
+    {k:"庚",img:"鋼",t:"迷いを断ち切る決断の強さ"},{k:"辛",img:"宝石",t:"磨くほど光る繊細な感性"},
+    {k:"壬",img:"大海",t:"何でも受け入れる懐の深さ"},{k:"癸",img:"雨露",t:"人の心にしみこむ細やかさ"}
+  ];
+  const ZOD = ["牡羊","牡牛","双子","蟹","獅子","乙女","天秤","蠍","射手","山羊","水瓶","魚"];
+  const GLYPH = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+  function sunLon(y,m,d){ // 太陽の黄経（近似）
+    const n = (Date.UTC(y,m-1,d,12) - Date.UTC(2000,0,1,12))/86400000;
+    const L = 280.460 + 0.9856474*n, g = (357.528 + 0.9856003*n)*Math.PI/180;
+    return (((L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g)) % 360) + 360) % 360;
+  }
+  function dayStem(y,m,d){ const days = Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/86400000); return STEMS[(((54+days)%60)+60)%60%10]; } // 2000-01-01＝戊午
+  let profile = null;
+  function readProfile(){
+    const v = document.getElementById("birth").value; if(!v) return null;
+    const [y,m,d] = v.split("-").map(Number);
+    const lon = sunLon(y,m,d), si = Math.floor(lon/30);
+    return {birth:v, lon, sign:ZOD[si]+"座", glyph:GLYPH[si], deg:lon-si*30, stem:dayStem(y,m,d)};
+  }
+
+  // ---------- 背景：星と黄道の輪 ----------
+  (function(){
+    const z = document.getElementById("zod"), NS="http://www.w3.org/2000/svg";
+    const add = (t,a,p=z) => { const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.append(e); return e; };
+    [470,410,340].forEach((r,i) => add("circle",{r,fill:"none",stroke:i===1?"rgba(233,194,122,.45)":"rgba(140,170,255,.22)","stroke-width":i===1?1.2:1}));
+    for(let i=0;i<360;i+=2){ const a=i*Math.PI/180, r1=i%30===0?340:i%10===0?395:402; add("line",{x1:Math.cos(a)*r1,y1:Math.sin(a)*r1,x2:Math.cos(a)*410,y2:Math.sin(a)*410,stroke:"rgba(233,194,122,.35)","stroke-width":i%30===0?1.2:.6}); }
+    GLYPH.forEach((g,i) => { const a=(i*30+15)*Math.PI/180; const t=add("text",{x:Math.cos(a)*440,y:Math.sin(a)*440+10,"text-anchor":"middle","font-size":30,fill:"rgba(233,194,122,.6)"}); t.textContent=g; });
+    for(let i=0;i<12;i++){ const a=i*Math.PI/6, b=(i*2+5)*Math.PI/6; add("line",{x1:Math.cos(a)*340,y1:Math.sin(a)*340,x2:Math.cos(b)*340,y2:Math.sin(b)*340,stroke:"rgba(127,227,255,.10)","stroke-width":.8}); }
+
+    const cv = document.getElementById("sky"), cx = cv.getContext("2d");
+    let stars=[], W=0, H=0; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function size(){ W=cv.width=innerWidth*devicePixelRatio; H=cv.height=innerHeight*devicePixelRatio;
+      stars = Array.from({length:Math.round(innerWidth*innerHeight/3500)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.3+.2)*devicePixelRatio,p:Math.random()*6.28,s:.4+Math.random()*1.2,c:Math.random()<.15?"233,194,122":"200,215,255"})); }
+    function draw(t){ cx.clearRect(0,0,W,H);
+      const gr = cx.createRadialGradient(W*.62,H*.1,0,W*.62,H*.1,Math.max(W,H)*.9); gr.addColorStop(0,"rgba(44,58,130,.55)"); gr.addColorStop(1,"rgba(7,10,24,0)"); cx.fillStyle=gr; cx.fillRect(0,0,W,H);
+      for(const s of stars){ const a = still ? .7 : .35+.65*Math.abs(Math.sin(s.p+t/1000*s.s)); cx.fillStyle=`rgba(${s.c},${a})`; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.28); cx.fill(); }
+      if(!still) requestAnimationFrame(draw); }
+    size(); addEventListener("resize",()=>{ size(); if(still) draw(0); }); requestAnimationFrame(draw);
+  })();
+
+  // 診断の星図
+  function drawChart(p){
+    const s = document.getElementById("chart"), NS="http://www.w3.org/2000/svg"; s.replaceChildren();
+    const add=(t,a,par=s)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);par.append(e);return e;};
+    const g = add("g",{class:"ring"});
+    add("circle",{r:100,fill:"rgba(7,10,24,.6)",stroke:"rgba(233,194,122,.5)"},g); add("circle",{r:78,fill:"none",stroke:"rgba(140,170,255,.25)"},g);
+    for(let i=0;i<12;i++){ const a=(i*30-90)*Math.PI/180; add("line",{x1:Math.cos(a)*78,y1:Math.sin(a)*78,x2:Math.cos(a)*100,y2:Math.sin(a)*100,stroke:"rgba(233,194,122,.4)"},g);
+      const b=(i*30+15-90)*Math.PI/180, t=add("text",{x:Math.cos(b)*89,y:Math.sin(b)*89+4,"text-anchor":"middle","font-size":11,fill:"rgba(233,194,122,.75)"},g); t.textContent=GLYPH[i]; }
+    if(!p) return;
+    const a=(p.lon-90)*Math.PI/180, x=Math.cos(a)*64, y=Math.sin(a)*64;
+    add("line",{x1:0,y1:0,x2:x,y2:y,stroke:"rgba(127,227,255,.7)","stroke-dasharray":"2 3"});
+    add("circle",{cx:x,cy:y,r:7,fill:"#e9c27a",stroke:"#fff","stroke-width":1});
+    add("circle",{r:30,fill:"rgba(127,227,255,.08)",stroke:"rgba(127,227,255,.5)"});
+    const t=add("text",{x:0,y:8,"text-anchor":"middle","font-size":24,fill:"#eef0f8","font-family":"Shippori Mincho,serif"}); t.textContent=p.stem.k;
+  }
+  function renderReadout(p){
+    const r = document.getElementById("readout"); r.replaceChildren();
+    [["SUN",p?`${p.glyph} ${p.sign}`:"―"],["LONGITUDE",p?`${p.lon.toFixed(1)}°`:"―"],["DAY STEM",p?`${p.stem.k}・${p.stem.img}`:"―"]].forEach(([k,v])=>{ const d=el("div"); d.append(el("div","k",k), el("div","v",v)); r.append(d); });
+  }
+  drawChart(null); renderReadout(null);
+
+  // ---------- AI（開いた人のClaude） ----------
+  const samplePromise = (window.claude && window.claude.use) ? window.claude.use("sample") : Promise.resolve(null);
+  let aiOff = false;
+  const OFF = ["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
+  function errCopy(e){ const c=e&&e.code;
+    if(OFF.includes(c)){ aiOff=true; return "公開デモ版のため、見本の文章を表示しています。"; }
+    if(c==="rate_limited") return "少し混み合っています。時間をおいて、もう一度送ってください。";
+    if(c==="session_expired") return "ログインが切れています。サインインし直してから送ってください。";
+    if(c==="refused") return "その内容にはお答えできませんでした。言い方を変えて送ってみてください。";
+    return "うまく返事が届きませんでした。もう一度送ってください。"; }
+  const character = () => `あなたは占いアプリ「おもウラ」（仮）のAI占い師「${cur.name}」です。得意な占術は${cur.art}（見本）。
+- 最初からAIだと名乗っています。人間や霊能者のふりはしません。占いはエンタメとして提供します。
+- キャラ：${cur.voice} 絵文字は使わない。
+- 大事にすること：深くて、誠実。相談者が自分でも言葉にできなかった本質を、やさしく言葉にする。
+- 気持ちは受け止め、否定しない。ただし欲しい言葉だけを言うことはしない。
+- 未来・相手の気持ち・結果は断定も保証もしない。「必ず」「このままだと不幸になる」のような脅しや煽りは言わない。希望と注意を両方言う。
+- 決めるのは相談者。行動については選べる道を示す。
+- 医療・法律・投資・妊娠・生死に関わることは断定せず、専門家への相談をすすめる。
+- 「死にたい」「消えたい」「自分を傷つけたい」などが出たら、占いは止め、気持ちを受け止めたうえで、よりそいホットライン（0120-279-338、24時間）などの相談窓口に話すことをすすめる。
+- 占術の材料（見本）：星座と、四柱推命の日干（生まれた日の性質）${cur.id==="asahi"?"。タロットを引く演出をしてよいが、カードで未来を断定しない":""}。材料は本質を言葉にするために使い、専門用語を並べない。`;
+  const material = p => p ? `生年月日：${p.birth}／星座：${p.sign}（太陽の黄経 ${p.lon.toFixed(1)}°）／日干：${p.stem.k}（${p.stem.img}・${p.stem.t}）` : "生年月日は未入力";
+
+  // ---------- タブ ----------
+  const views = {pick:"v-pick", shindan:"v-shindan", soudan:"v-soudan", kantei:"v-kantei"};
+  const tabBtns = [...document.querySelectorAll(".tabs button")];
+  function show(view, focusPanel){
+    tabBtns.forEach(b => { const on = b.dataset.view===view; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    for(const [k,id] of Object.entries(views)) document.getElementById(id).hidden = (k!==view);
+    document.getElementById("composer").hidden = (view!=="soudan");
+    if(view==="soudan" && !chatStarted) startChat();
+    if(focusPanel) document.getElementById(views[view]).focus({preventScroll:true});
+  }
+  tabBtns.forEach((b,i) => {
+    b.addEventListener("click", () => show(b.dataset.view));
+    b.addEventListener("keydown", e => {
+      const d = e.key==="ArrowRight" ? 1 : e.key==="ArrowLeft" ? -1 : 0; if(!d) return;
+      e.preventDefault(); const n = tabBtns[(i+d+tabBtns.length)%tabBtns.length]; show(n.dataset.view); n.focus();
+    });
+  });
+
+  // ---------- 無料診断 ----------
+  const SAMPLE_SHINDAN = "人のことは、言われる前に気づいてしまう人。だから自分のことは後回しにして、平気な顔をするのが上手になった。\nでも本当は、その細やかさに気づいてくれる誰かを、ずっと待っている。あなたの魅力は、その見えない気づかいそのものだよ。";
+  function renderShindan(text, note){
+    const r = document.getElementById("r-shindan"); r.replaceChildren();
+    const card = el("div","card fade"); card.append(el("h3",null,`${cur.name}が見た、あなたの魅力の正体`));
+    const body = el("p",null,text); card.append(body); r.append(card);
+    if(note) r.append(el("div","muted",note));
+    if(profile && (profile.deg < 1 || profile.deg > 29)) r.append(el("div","muted","星座の変わり目の日です。生まれた時刻によっては、隣の星座になることがあります。"));
+    const go = el("button","btn ghost",`この続きを、${cur.name}に話してみる`); go.type="button"; go.addEventListener("click",()=>show("soudan", true)); r.append(go);
+    return body;
+  }
+  document.getElementById("f-birth").addEventListener("submit", async ev => {
+    ev.preventDefault(); profile = readProfile(); if(!profile) return;
+    drawChart(profile); renderReadout(profile);
+    const btn = document.getElementById("b-shindan"); btn.disabled = true;
+    const body = renderShindan("星の位置を読んでいます…");
+    const sample = await samplePromise;
+    if(!sample || aiOff){ renderShindan(SAMPLE_SHINDAN, "公開デモ版のため、見本の文章です。"); btn.disabled=false; return; }
+    const prompt = `${character()}
+
+【お願い】無料の生年月日診断として、この人の「魅力の正体」を2〜3文、120字以内で、${cur.name}の口調で書いてください。
+- 誰にでも当てはまる言葉で済ませず、材料から一つの具体的な姿にする。本人が人に見せていない一面に、やさしく触れる。最後は肯定で終える。
+- 見出しや前置きは書かず、本文だけ。
+【材料】${material(profile)}`;
+    try{ await sample(prompt, {onText:({text}) => { body.textContent = text; }}); }
+    catch(e){ if(e.code!=="cancelled"){ const msg=errCopy(e); renderShindan(aiOff?SAMPLE_SHINDAN:(e.text||""), msg); } }
+    finally{ btn.disabled=false; }
+  });
+
+  // ---------- 相談 ----------
+  const FREE = 5; let chatStarted=false, turns=[], used=0, busy=false, session=0, ctl=null;
+  const chat = document.getElementById("chat"), ask = document.getElementById("ask"), send = document.getElementById("send");
+  function resetChat(){ session++; if(ctl) ctl.abort(); ctl=null; busy=false; chatStarted=false; turns=[]; used=0; chat.replaceChildren(); send.disabled=false; ask.disabled=false; }
+  function scrollDown(){ const sc=document.getElementById("v-soudan"); sc.scrollTop = sc.scrollHeight; }
+  function addMsg(who, text){
+    const m = el("div","msg "+who+" fade"); if(who==="ai") m.append(face(cur,"sm"));
+    const b = el("div","b",text); m.append(b); chat.append(m); scrollDown(); return b;
+  }
+  function startChat(){
+    chatStarted = true; if(!profile) profile = readProfile();
+    const h = document.getElementById("chat-head"); h.replaceChildren(face(cur,"lg"));
+    const t = el("div"); t.append(el("div","nm",cur.name), el("div","rl",`${cur.role}・${cur.art}・AI`)); h.append(t);
+    const p = profile;
+    addMsg("ai", (p ? `${p.glyph} ${p.sign}、日干は${p.stem.k}（${p.stem.img}）。${p.stem.t}を持ってる人だね。\n` : "") + cur.hello);
+    const lim = el("div","limit",`無料の相談は残り${FREE}回（デモ）`); lim.id="limit"; chat.append(lim);
+  }
+  const CRISIS = /(死にたい|しにたい|消えたい|きえたい|自殺|死のう|リスカ|自分を傷つけ|生きていたくない)/;
+  function crisisCard(){
+    const c = el("div","card crisis fade");
+    c.append(el("h3",null,"今は占いを止めて、人と話してほしい"));
+    c.append(el("p",null,"話してくれてありがとう。その気持ちは、一人で抱えなくていいものだよ。24時間、無料で話を聞いてくれる窓口があります。"));
+    c.append(el("div","tel","0120-279-338"), el("div","muted","よりそいホットライン（24時間・無料）"));
+    chat.append(c); scrollDown();
+  }
+  function updateLimit(){
+    const l = document.getElementById("limit");
+    if(l) l.textContent = used>=FREE ? "無料の相談はここまで。続きは個別鑑定で、一回で整理できます（デモ）" : `無料の相談は残り${FREE-used}回（デモ）`;
+    if(used>=FREE){ send.disabled=true; ask.disabled=true;
+      if(!document.getElementById("to-kantei")){ const g=el("button","btn ghost","個別鑑定で整理する"); g.id="to-kantei"; g.type="button"; g.addEventListener("click",()=>show("kantei")); chat.append(g); } }
+  }
+  async function sendMsg(){
+    const text = ask.value.trim(); if(!text || busy || used>=FREE) return;
+    ask.value=""; addMsg("me", text);
+    if(CRISIS.test(text)){ // 危ない相談は占いを止める。AIにも回さず、回数も使わない
+      crisisCard();
+      addMsg("ai","話してくれて、本当にありがとう。今夜は占いはお休みにしよう。上の窓口に、今の気持ちをそのまま話してみてほしい。");
+      return;
+    }
+    const my = session; busy=true; send.disabled=true; used++;
+    turns.push({role:"user", content:text});
+    const bubble = addMsg("ai",""); bubble.append(el("span","thinking","READING…"));
+    const sample = await samplePromise;
+    if(my!==session) return;
+    const fallback = cur.reply + "\n（公開デモ版のため、見本の返事です）";
+    if(!sample || aiOff){ bubble.textContent = fallback; turns.push({role:"assistant",content:fallback}); busy=false; send.disabled=false; updateLimit(); return; }
+    const rules = `${character()}
+【相談者の材料】${material(profile)}
+【返し方】1回の返事は180字以内。まず気持ちを受け止め、材料から見える本質を一言添える。質問は最後に1つまで。この下が相談者との会話です。`;
+    ctl = new AbortController();
+    try{
+      const {text:reply} = await sample([{role:"user",content:rules}, ...turns.slice(-10)], {cache:false, signal:ctl.signal, onText:({text}) => { if(my===session){ bubble.textContent = text; scrollDown(); } }});
+      if(my!==session) return;
+      turns.push({role:"assistant", content:reply});
+    }catch(e){
+      if(my!==session) return;
+      if(e.code!=="cancelled"){ const msg=errCopy(e);
+        if(aiOff){ bubble.textContent = fallback; turns.push({role:"assistant",content:fallback}); }
+        else { bubble.textContent = e.text ? e.text+"\n" : ""; bubble.append(el("span","thinking",msg)); turns.pop(); used--; } }
+      else { turns.pop(); used--; }
+    }finally{ if(my===session){ busy=false; send.disabled=false; updateLimit(); } }
+  }
+  send.addEventListener("click", sendMsg);
+  ask.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMsg(); } });
+
+  // ---------- 個別鑑定 ----------
+  const SAMPLE_REPORT = {
+    honshitsu:"人の気持ちを先に拾ってしまうから、自分の本音をいつも最後に回してしまう人。",
+    kimochi:"怖いのは、相手を失うことより、本音を出して重いと思われること。だから黙って待つ方を選んできた。",
+    michi:[{name:"今の気持ちを、短く一度だけ伝える",good:"待つだけの夜が終わる",care:"返事の中身は、あなたには決められない"},
+           {name:"一週間、自分から連絡しないと決める",good:"自分の気持ちが落ち着く",care:"何も変わらない可能性もある"},
+           {name:"信頼できる友達に一人だけ話す",good:"一人で抱えなくてよくなる",care:"話す相手は慎重に選ぶ"}],
+    ippo:"今夜は結論を出さず、伝えたい一文だけをメモに書いて眠ること。",
+    hitokoto:"本当のあなたを知られても、あなたは嫌われないよ。"
+  };
+  function renderReport(r, note){
+    const box = document.getElementById("r-kantei"); box.replaceChildren();
+    const sec = (k,h,t) => { const c=el("div","card fade"); c.dataset.k=k; c.append(el("h3",null,h), el("p",null,String(t||""))); box.append(c); };
+    sec("ESSENCE","あなたの本質", r.honshitsu);
+    sec("FEELING","気持ちの整理", r.kimochi);
+    const c = el("div","card fade"); c.dataset.k="PATHS"; c.append(el("h3",null,"選べる道と注意点"));
+    (Array.isArray(r.michi)?r.michi:[]).filter(m => m && typeof m==="object").slice(0,3).forEach(m => { const d=el("div","path"); d.append(el("b",null,String(m.name||"")), el("div",null,"よい点："+String(m.good||"")), el("div","muted","注意："+String(m.care||""))); c.append(d); });
+    box.append(c);
+    sec("NEXT STEP","次の一歩", r.ippo);
+    sec("FROM "+cur.id.toUpperCase(), cur.name+"から", r.hitokoto);
+    box.append(el("div","muted", note || "鑑定はここで終わりです。追加の料金はかかりません（デモ）。"));
+  }
+  document.getElementById("b-kantei").addEventListener("click", async () => {
+    const btn = document.getElementById("b-kantei"); btn.disabled = true; if(!profile) profile = readProfile();
+    const box = document.getElementById("r-kantei"); box.replaceChildren(el("div","thinking",`${cur.name}が鑑定書を書いています…（1分ほどかかることがあります）`));
+    const sample = await samplePromise;
+    if(!sample || aiOff){ renderReport(SAMPLE_REPORT, "公開デモ版のため、見本の鑑定書です。"); btn.disabled=false; return; }
+    const talk = turns.filter(t=>t.role==="user").map(t=>"・"+t.content).join("\n").slice(0,4000) || "（相談はまだありません。生年月日だけで鑑定してください）";
+    const prompt = `${character()}
+
+【お願い】有料の個別鑑定の鑑定書を、${cur.name}の口調で作ってください。一回で整理して終わる鑑定です。次の形のJSONだけを返してください。
+{"honshitsu":"本人も言葉にできていなかった本質（60字以内）","kimochi":"いまの気持ちの整理。本当に怖いものは何か（80字以内）","michi":[{"name":"選べる道（30字以内）","good":"よい点（30字以内）","care":"注意点（30字以内）"}],"ippo":"今夜か明日できる小さな一歩（50字以内）","hitokoto":"${cur.name}からの一言（40字以内）"}
+michiは2〜3個。未来や相手の気持ちは断定しない。
+【材料】${material(profile)}
+【相談者が話したこと】
+${talk}`;
+    const ok = r => r && typeof r==="object" && !Array.isArray(r) && typeof r.honshitsu==="string" && typeof r.kimochi==="string" && typeof r.ippo==="string"
+      && Array.isArray(r.michi) && r.michi.some(m => m && typeof m==="object" && typeof m.name==="string");
+    try{ const r = await sample.json(prompt); if(ok(r)) renderReport(r); else renderReport(SAMPLE_REPORT,"うまく作れなかったため、見本の鑑定書です。"); }
+    catch(e){ const msg=errCopy(e); if(aiOff) renderReport(SAMPLE_REPORT,msg); else box.replaceChildren(el("div","muted",msg)); }
+    finally{ btn.disabled=false; }
+  });
+})();
+</script>
+
+</body></html>
