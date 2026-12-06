@@ -1,0 +1,22 @@
+name = "omoura-ai-trial"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[ai]
+binding = "AI"
+
+[vars]
+TRIAL_END_UTC = "2026-12-14T00:00:00Z"
+
+[[durable_objects.bindings]]
+name = "LIMIT"
+class_name = "TrialLimit"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TrialLimit"]
