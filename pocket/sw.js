@@ -1,0 +1,4 @@
+const v='omoura-pocket-1206-v1', files=['./','./index.html','./style.css','./fortune.js','./reading.js','./app.js','./img/yoru.jpg','./img/shion.jpg','./img/asahi.jpg','./icon.png','./icon512.png','./manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(v).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!files.some(s=>new URL(s,self.registration.scope).href===e.request.url))return;e.respondWith(caches.open(v).then(async c=>(await c.match(e.request))||fetch(e.request)))})

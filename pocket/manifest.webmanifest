@@ -1,0 +1,21 @@
+{
+  "name": "おもウラ 今日の鑑定",
+  "short_name": "おもウラ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171523",
+  "theme_color": "#191627",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
