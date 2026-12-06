@@ -86,6 +86,7 @@ const guides={
  shion:['シオン','西洋占星術','冷静に整理する','いくつかの迷いを、星の位置から一緒にほどいていこう。'],
  asahi:['アサヒ','タロット','明るく背中を押す','今日の一枚、めくってみようよ。小さなきっかけが見つかるかも！']
 };
+const chatEntry=(()=>{try{const setting=window.OMOURA_CHAT_PATH;if(typeof setting!=='string'||!setting)return null;const u=new URL(setting,location.href);return u.origin===location.origin&&/^https?:$/.test(u.protocol)?u:null}catch{return null}})();
 const themes={love:'恋愛',work:'仕事・勉強',relation:'人間関係',self:'自分のこと'}, moods={move:'一歩進みたい',wait:'まだ迷ってる',rest:'少し休みたい'};
 const icons=['♧','✧','☾','❀','♔','⚿','♡','↗','∞','✴','☸','⚖','◇','✦','◒','♢','ϟ','☆','☽','☀','♬','◎'];
 const nums='0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI'.split(' ');
@@ -100,8 +101,8 @@ bind('info',()=>popup('使い方とプライバシー','<p>16歳以上の方の�
 function reset(){birth=time='';agreed=false;current=null;home()}
 bind('home',reset);bind('book',book);
 function home(){
- go('home','<p class="eyebrow">✧　'+F.jstToday().key.replaceAll('-',' . ')+'　✧</p><h1>今日は、誰に占ってもらう？</h1><p class="sub">7人の占い師から、今の気分でひとり。</p><div class="cast">'+Object.entries(guides).map(([g,[name,art,role]])=>'<button class="portrait" data-guide="'+g+'" aria-label="'+name+'、'+role+'" aria-pressed="'+(g===guide)+'"><img alt="" src="img/'+g+'.jpg"><b>'+name+'</b><small>'+art+'</small></button>').join('')+'</div><div id="line" aria-live="polite"></div>'+btn('start','')+'<p class="sub">無料・登録不要　／　選択式の占い</p>');
- function pick(g){guide=g;document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.guide===g));let [n,a,r,q]=guides[g];$('line').innerHTML='<p class="eyebrow">'+r+'、'+n+'</p><p class="quote">「'+q+'」</p>';$('start').textContent=n+'に占ってもらう　→'}
+ go('home','<p class="eyebrow">✧　'+F.jstToday().key.replaceAll('-',' . ')+'　✧</p><h1>今日は、誰に占ってもらう？</h1><p class="sub">7人の占い師から、今の気分でひとり。</p><div class="cast">'+Object.entries(guides).map(([g,[name,art,role]])=>'<button class="portrait" data-guide="'+g+'" aria-label="'+name+'、'+role+'" aria-pressed="'+(g===guide)+'"><img alt="" src="img/'+g+'.jpg"><b>'+name+'</b><small>'+art+'</small></button>').join('')+'</div><div id="line" aria-live="polite"></div>'+btn('start','')+(chatEntry?' <a id="chat-entry" class="back"></a>':'')+'<p class="sub">無料・登録不要　／　選択式の占い</p>');
+ function pick(g){guide=g;document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.guide===g));let [n,a,r,q]=guides[g];$('line').innerHTML='<p class="eyebrow">'+r+'、'+n+'</p><p class="quote">「'+q+'」</p>';$('start').textContent=n+'に占ってもらう　→';if(chatEntry){const u=new URL(chatEntry);u.searchParams.set('character',g);$('chat-entry').textContent=n+'と話す（見本）';$('chat-entry').href=u.href}}
  document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>pick(b.dataset.guide));pick(guide);bind('start',form)
 }
 function profile(g,line){return '<div class="profile">'+pic(g)+'<div><small>'+guides[g][0]+'　／　'+guides[g][1]+'</small><h2>'+line+'</h2></div></div>'}
