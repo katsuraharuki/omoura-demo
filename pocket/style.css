@@ -36,3 +36,32 @@ body{margin:0;font:15px/1.85 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Y
 header{padding:6px 0}main{padding-top:15px}.cast{gap:8px;margin:16px 0}.portrait{width:calc(25% - 6px)}.portrait b{font-size:15px;letter-spacing:0;margin-top:5px}.portrait small{font-size:10px;margin:2px 0 8px;display:block;line-height:1.4}.portrait[aria-pressed=true]::after{right:1px}.quote{font-size:15px;margin:0 auto;min-height:3.7em}.eyebrow{margin-bottom:4px;font-size:12px}.summary .sub{font-size:11px}.lucky small{font-size:10px}.lucky strong{font-size:13px}.speech .avatar{width:46px;height:46px}.speech{gap:9px}.summary .scores b{font-size:18px;letter-spacing:1px}.primary{margin-top:12px}input[type=time]{max-width:100%;appearance:none;-webkit-appearance:none;min-height:46px}
 }
 @media(max-width:360px){.portrait small{font-size:9px}.portrait b{font-size:14px}.lucky small{font-size:9px}.lucky strong{font-size:12px}h1{font-size:20px}.cast{gap:6px}.portrait{width:calc(25% - 5px)}}
+
+.tarot-stack {
+  display: grid;
+  place-items: center;
+  height: 196px;
+  margin: 12px auto;
+}
+.tarot-stack span {
+  --tilt: 0deg;
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 103px;
+  height: 148px;
+  border: 1px solid #f7d1b0;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 6px #352840, inset 0 0 0 7px #eec9ae99, 0 10px 24px #100c1b80;
+  background: radial-gradient(ellipse, #694c6b, #352840 74%);
+  color: var(--accent);
+  font: 36px Georgia, serif;
+  transform: rotate(var(--tilt));
+  animation: tarot-shuffle 900ms ease-in-out infinite alternate;
+}
+.tarot-stack span:first-child { --tilt: -17deg; animation-delay: -420ms; }
+.tarot-stack span:last-child { --tilt: 17deg; animation-delay: -700ms; }
+@keyframes tarot-shuffle {
+  from { transform: translateX(-18px) rotate(calc(var(--tilt) - 8deg)); }
+  to { transform: translateX(18px) rotate(calc(var(--tilt) + 8deg)); }
+}

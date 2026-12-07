@@ -90,6 +90,7 @@ const chatEntry=(()=>{try{const setting=window.OMOURA_CHAT_PATH;if(typeof settin
 const themes={love:'恋愛',work:'仕事・勉強',relation:'人間関係',self:'自分のこと'}, moods={move:'一歩進みたい',wait:'まだ迷ってる',rest:'少し休みたい'};
 const icons=['♧','✧','☾','❀','♔','⚿','♡','↗','∞','✴','☸','⚖','◇','✦','◒','♢','ϟ','☆','☽','☀','♬','◎'];
 const nums='0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI'.split(' ');
+let tarotAgeConfirmed=false;
 let guide='yoru',topic='love',feeling='wait',birth='',time='',agreed=false,view='home',current=null;
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(id,t,cls='primary')=>'<button type="button" class="'+cls+'" id="'+id+'">'+t+'</button>';
@@ -97,21 +98,59 @@ const pic=g=>'<img class="avatar" alt="" src="img/'+g+'.jpg">';
 function go(name,html){view=name;main.className=name==='home'?'wide center':'';main.innerHTML=html;main.focus({preventScroll:true});window.scrollTo(0,0)}
 function bind(id,fn){$(id).onclick=fn}
 function popup(t,body){$('modal').innerHTML='<h2>'+t+'</h2>'+body;$('dialog').showModal()}
-bind('info',()=>popup('使い方とプライバシー','<p>16歳以上の方のための無料の占いです。16・17歳の方は保護者の同意を得てください。</p><p>生年月日と日本時間の今日の日付で、日干・太陽星座・大アルカナの一枚を計算します。同じ誕生日なら、その日のカードは共通です。星座の切り替わりは近似です。星の数とラッキー情報は誕生日・日付・日干・カードを使った娯楽用の独自指標です。総合運は他の3つの平均を四捨五入します。</p><p>選択式の鑑定は端末内で処理し、鑑定の入力内容を生成AIや運営者に送信しません。AI会話では、同意時に入力した会話と直近のやりとりを返信のためCloudflare Workers AIに送信します。鑑定ノートや生年月日の入力欄とは連携しません。サイトの配信元には通常のアクセス情報が届きます。</p><p>「保存する」を押した場合だけ、日付・選んだ内容・満足度・鑑定結果をこのブラウザの鑑定ノートに残します。生年月日と出生時刻は保存しません。共有端末では保存をお控えください。履歴は個別に削除できます。</p><p>ホーム画面に追加するには、SafariやChromeで開き、共有またはメニューから「ホーム画面に追加」を選んでください。</p>'));
+bind('info',()=>popup('使い方とプライバシー','<p>16歳以上の方のための無料の占いです。16・17歳の方は保護者の同意を得てください。</p><p>生年月日と日本時間の今日の日付で、日干・太陽星座・大アルカナの一枚を計算します。同じ誕生日なら、その日のカードは共通です。タロットを引く場合は、生年月日を使わず、大アルカナ22枚から一枚をその場で選びます。星座の切り替わりは近似です。星の数とラッキー情報は誕生日・日付・日干・カードを使った娯楽用の独自指標です。総合運は他の3つの平均を四捨五入します。</p><p>選択式の鑑定は端末内で処理し、鑑定の入力内容を生成AIや運営者に送信しません。AI会話では、同意時に入力した会話と直近のやりとりを返信のためCloudflare Workers AIに送信します。鑑定ノートや生年月日の入力欄とは連携しません。サイトの配信元には通常のアクセス情報が届きます。</p><p>「保存する」を押した場合だけ、日付・選んだ内容・満足度・鑑定結果をこのブラウザの鑑定ノートに残します。生年月日と出生時刻は保存しません。共有端末では保存をお控えください。履歴は個別に削除できます。</p><p>ホーム画面に追加するには、SafariやChromeで開き、共有またはメニューから「ホーム画面に追加」を選んでください。</p>'));
 function reset(){birth=time='';agreed=false;current=null;home()}
 bind('home',reset);bind('book',book);
 function home(){
- go('home','<p class="eyebrow">✧　'+F.jstToday().key.replaceAll('-',' . ')+'　✧</p><h1>今日は、誰に占ってもらう？</h1><p class="sub">7人の占い師から、今の気分でひとり。</p><div class="cast">'+Object.entries(guides).map(([g,[name,art,role]])=>'<button class="portrait" data-guide="'+g+'" aria-label="'+name+'、'+role+'" aria-pressed="'+(g===guide)+'"><img alt="" src="img/'+g+'.jpg"><b>'+name+'</b><small>'+art+'</small></button>').join('')+'</div><div id="line" aria-live="polite"></div>'+btn('start','')+(chatEntry?' <a id="chat-entry" class="back"></a>':'')+'<p class="sub">無料・登録不要　／　選択式の占い</p>');
+ go('home','<p class="eyebrow">✧　'+F.jstToday().key.replaceAll('-',' . ')+'　✧</p><h1>今日は、誰に占ってもらう？</h1><p class="sub">7人の占い師から、今の気分でひとり。</p>'+btn('tarot','タロットを引く','secondary')+'<div class="cast">'+Object.entries(guides).map(([g,[name,art,role]])=>'<button class="portrait" data-guide="'+g+'" aria-label="'+name+'、'+role+'" aria-pressed="'+(g===guide)+'"><img alt="" src="img/'+g+'.jpg"><b>'+name+'</b><small>'+art+'</small></button>').join('')+'</div><div id="line" aria-live="polite"></div>'+btn('start','')+(chatEntry?' <a id="chat-entry" class="back"></a>':'')+'<p class="sub">無料・登録不要　／　選択式の占い</p>');
  function pick(g){guide=g;document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.guide===g));let [n,a,r,q]=guides[g];$('line').innerHTML='<p class="eyebrow">'+r+'、'+n+'</p><p class="quote">「'+q+'」</p>';$('start').textContent=n+'に占ってもらう　→';if(chatEntry){const u=new URL(chatEntry);u.searchParams.set('character',g);$('chat-entry').textContent=n+'とAIで話す';$('chat-entry').href=u.href}}
- document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>pick(b.dataset.guide));pick(guide);bind('start',form)
+ document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>pick(b.dataset.guide));pick(guide);bind('start',form);bind('tarot',tarotForm)
 }
 function profile(g,line){return '<div class="profile">'+pic(g)+'<div><small>'+guides[g][0]+'　／　'+guides[g][1]+'</small><h2>'+line+'</h2></div></div>'}
 function select(id,label,from,to,v){let out='<select id="'+id+'" aria-label="'+label+'" required><option value="">'+label+'</option>';for(let j=from;from>to?j>=to:j<=to;j+=from>to?-1:1)out+='<option value="'+j+'" '+(j===+v?'selected':'')+'>'+j+label+'</option>';return out+'</select>'}
 function choices(dict,sel,attr){return '<div class="options">'+Object.entries(dict).map(([v,t])=>'<button type="button" class="opt" data-'+attr+'="'+v+'" aria-pressed="'+(sel===v)+'">'+t+'</button>').join('')+'</div>'}
+function bindChoices(){
+ for(const attr of ['topic','mood']){
+  const buttons=document.querySelectorAll('[data-'+attr+']');
+  buttons.forEach(button=>button.onclick=()=>{
+   if(attr==='topic')topic=button.dataset.topic;else feeling=button.dataset.mood;
+   buttons.forEach(option=>option.setAttribute('aria-pressed',option===button));
+  });
+ }
+}
+function tarotForm(){
+ go('tarotForm',profile('asahi','タロットで何を占う？')+
+  '<form id="tarot-form"><p class="label">気になること</p>'+choices(themes,topic,'topic')+
+  '<p class="label">今の気持ち</p>'+choices(moods,feeling,'mood')+
+  '<label class="check"><input type="checkbox" required '+(tarotAgeConfirmed?'checked':'')+'>16歳以上です。16・17歳の場合は保護者の同意を得ています。</label>'+
+  '<button class="primary">シャッフルする</button></form>'+btn('back','ホームに戻る','back'));
+ bindChoices();
+ bind('back',home);
+ $('tarot-form').onsubmit=event=>{
+  event.preventDefault();
+  tarotAgeConfirmed=true;
+  shuffleTarot();
+ };
+}
+function shuffleTarot(){
+ go('shuffle','<div class="center"><p class="eyebrow">'+themes[topic]+'</p><h1>タイミングを決めて、一枚</h1>'+
+  '<div class="tarot-stack" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>'+
+  '<p>好きなタイミングでカードを引いてね。</p></div>'+
+  btn('stop-tarot','止めてカードを引く')+btn('back','相談内容に戻る','back'));
+ bind('back',tarotForm);
+ bind('stop-tarot',()=>{
+  const card=F.TAROT[Math.floor(Math.random()*F.TAROT.length)];
+  current={
+   kind:'tarot',g:'asahi',topic,feeling,date:F.jstToday().key,card:card.n,word:card.w,
+   ...interpretDraw(card,topic,feeling)
+  };
+  result(current,false);
+ });
+}
 function form(){
  const [y,m,d]=birth.split('-');
  go('form',profile(guide,'何を占おうか？')+'<form id="details"><div class="label">生年月日</div><div class="row">'+select('y','年',F.jstToday().y-16,1920,y)+select('m','月',1,12,m)+select('d','日',1,31,d)+'</div><details '+(time?'open':'')+'><summary>生まれた時刻も入れる（任意・日本時間）</summary><input type="time" aria-label="出生時刻" id="clock" value="'+time+'"></details><p class="label">気になること</p>'+choices(themes,topic,'topic')+'<p class="label">今の気持ち</p>'+choices(moods,feeling,'mood')+'<label class="check"><input id="agree" type="checkbox" required '+(agreed?'checked':'')+'>16歳以上です。16・17歳の場合は保護者の同意を得ています。</label><p class="sub">生年月日・出生時刻はこの端末だけで計算に使い、保存しません。</p><p id="error" class="error" role="alert"></p><button class="primary">今日の運勢を見る　✧</button></form>'+btn('back','占い師を選び直す','back'));
- for(const a of ['topic','mood']){const list=document.querySelectorAll('[data-'+a+']');list.forEach(b=>b.onclick=()=>{if(a==='topic')topic=b.dataset.topic;else feeling=b.dataset.mood;list.forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+ bindChoices();
  const capture=()=>{birth=[$('y').value,$('m').value.padStart(2,'0'),$('d').value.padStart(2,'0')].join('-');time=$('clock').value;agreed=$('agree').checked};
  bind('back',()=>{capture();home()});
  $('details').onsubmit=e=>{e.preventDefault();capture();let r=F.computeReading({birth,time});const now=F.jstToday();if(!r){$('error').textContent='カレンダーにある日付を選んでください。';return}
@@ -131,23 +170,26 @@ function rating(a){
 }
 function result(a,saved){
  const i=F.TAROT.findIndex(c=>c.n===a.card),e=safe;
+ const drawn=a.kind==='tarot';
  const parts={yoru:['日干　'+a.stem,a.stemText],shion:['太陽星座　'+a.sign,a.signText],asahi:['今日の一枚　'+a.card,a.cardText]};
  const first=({sumire:'shion',hina:'asahi',kai:'yoru',nagi:'asahi'})[a.g]||a.g;
  const order=[first,...Object.keys(parts).filter(k=>k!==first)];
  const label=guides[a.g][0];
+ const tarotAnswer='<section class="panel"><h3>カードの意味</h3><p>'+e(a.cardText)+'</p>'+
+  '<h3>'+themes[a.topic]+'への答え</h3><p id="tarot-answer">'+e(a.action)+'</p><p>'+e(a.question)+'</p></section>';
 
  const extra=a.more?'<div class="speech">'+pic(a.g)+'<div><small>'+label+'より</small><p>'+e(a.opening)+'</p></div></div><details id="deep"><summary>'+({yoru:'自分のために使える力は？',shion:'迷いを整理するには？',asahi:'明日のためにできることは？',sumire:'大切な人と、無理なく付き合うには？',hina:'今日のお楽しみ、見つけてみる？',kai:'時間の使い方を見直すなら？',nagi:'あの日から、明日に持っていくものは？'})[a.g]+'<span>詳しく読む　＋</span></summary><p>'+e(a.more)+'</p><p>'+e(a.insight)+'</p></details>':'';
- go('result','<div class="center"><p class="eyebrow">'+e(a.date)+'　／　'+themes[a.topic]+'</p><h1>'+(a.daily?'今日の運勢':moods[a.feeling]+'あなたへ')+'</h1></div>'+overview(a.daily)+extra+'<div class="center"><div class="tarot reveal"><div><small>✧　'+nums[i]+'　✧</small><span class="symbol" aria-hidden="true">'+icons[i]+'</span><b>'+e(a.card)+'</b></div></div><p>'+e(a.word)+'</p></div><div class="panel">'+profile(a.g,'今日の鑑定書')+(a.more?'<p>'+moods[a.feeling]+'あなたへ</p>':'<p>'+e(a.opening)+'</p><p>'+e(a.insight)+'</p>')+order.map(k=>'<h3>'+e(parts[k][0])+'</h3><p>'+e(parts[k][1])+'</p>').join('')+'</div><div class="note"><h3>今日できそうなこと</h3><p>'+e(a.action)+'</p><p>'+e(a.question)+'</p></div>'+(saved?(a.rating?'<p class="center">満足度　'+safe(a.rating)+' / 5</p>':''):rating(a))+'<div id="msg" role="status"></div>'+(saved?btn('toBook','ノートに戻る')+btn('del','この鑑定書を削除','back'):btn('save','鑑定ノートに保存する')+btn('edit','気持ちやテーマを変えて占う','secondary'))+btn('again','最初に戻る','back'));
+ go('result','<div class="center"><p class="eyebrow">'+e(a.date)+'　／　'+themes[a.topic]+'</p><h1>'+(drawn?'タロットの一枚':a.daily?'今日の運勢':moods[a.feeling]+'あなたへ')+'</h1></div>'+overview(a.daily)+extra+'<div class="center"><div class="tarot reveal"><div><small>✧　'+nums[i]+'　✧</small><span class="symbol" aria-hidden="true">'+icons[i]+'</span><b>'+e(a.card)+'</b></div></div><p>'+e(a.word)+'</p></div>'+(drawn?tarotAnswer:'<div class="panel">'+profile(a.g,'今日の鑑定書')+(a.more?'<p>'+moods[a.feeling]+'あなたへ</p>':'<p>'+e(a.opening)+'</p><p>'+e(a.insight)+'</p>')+order.map(k=>'<h3>'+e(parts[k][0])+'</h3><p>'+e(parts[k][1])+'</p>').join('')+'</div><div class="note"><h3>今日できそうなこと</h3><p>'+e(a.action)+'</p><p>'+e(a.question)+'</p></div>')+(saved?(a.rating?'<p class="center">満足度　'+safe(a.rating)+' / 5</p>':''):rating(a))+'<div id="msg" role="status"></div>'+(saved?btn('toBook','ノートに戻る')+btn('del','この鑑定書を削除','back'):btn('save','鑑定ノートに保存する')+btn('edit','気持ちやテーマを変えて占う','secondary'))+btn('again','最初に戻る','back'));
  bind('again',reset);
  if(!saved){
  const paint=()=>{document.querySelectorAll('[data-rate]').forEach(b=>{b.classList.toggle('on',+b.dataset.rate<=a.rating);b.setAttribute('aria-pressed',+b.dataset.rate===a.rating)});$('rated').textContent=a.rating?'満足度 '+a.rating+' / 5　（もう一度押すと解除）':'1 低い　〜　5 高い'};
  document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{if(a.rating===+b.dataset.rate)delete a.rating;else a.rating=+b.dataset.rate;paint()});paint()
  }
  if(saved){bind('toBook',book);bind('del',()=>{if(confirm('この鑑定書を端末から削除しますか？')){if(store(entries().filter(x=>JSON.stringify(x)!==JSON.stringify(a))))book();else $('msg').textContent='削除できませんでした。'}})}
- else{bind('edit',form);bind('save',()=>{let list=entries();const same=x=>JSON.stringify({...x,rating:null})===JSON.stringify({...a,rating:null});list=[a,...list.filter(x=>!same(x))];if(!store(list)){$('msg').textContent='このブラウザでは保存できません。画面を撮影して残してください。';return}$('msg').textContent='この端末に保存しました。';document.querySelectorAll('[data-rate]').forEach(b=>b.disabled=true);$('rated').textContent=a.rating?'満足度 '+a.rating+' / 5':'';$('save').textContent='鑑定ノートを開く';bind('save',book)})}
+ else{bind('edit',drawn?tarotForm:form);bind('save',()=>{let list=entries();const same=x=>JSON.stringify({...x,rating:null})===JSON.stringify({...a,rating:null});list=[a,...list.filter(x=>!same(x))];if(!store(list)){$('msg').textContent='このブラウザでは保存できません。画面を撮影して残してください。';return}$('msg').textContent='この端末に保存しました。';document.querySelectorAll('[data-rate]').forEach(b=>b.disabled=true);$('rated').textContent=a.rating?'満足度 '+a.rating+' / 5':'';$('save').textContent='鑑定ノートを開く';bind('save',book)})}
 }
 function book(){if(view==='form'){birth=[$('y').value,$('m').value.padStart(2,'0'),$('d').value.padStart(2,'0')].join('-');time=$('clock').value;agreed=$('agree').checked}let list=entries();let prev=view,old=current;
  go('book','<h1>鑑定ノート</h1><p class="sub">このブラウザに保存した鑑定書　'+list.length+'件</p>'+(list.length?list.map((a,i)=>'<button class="entry" data-i="'+i+'">'+pic(a.g)+'<span><small>'+safe(a.date)+' ・ '+guides[a.g][0]+'</small><b>'+themes[a.topic]+'　／　'+safe(a.card)+'</b>'+moods[a.feeling]+'</span>›</button>').join(''):'<div class="panel">まだ鑑定書はありません。鑑定の最後に「鑑定ノートに保存する」を押すと、ここから読み返せます。</div>')+btn('return','占いに戻る','secondary'));
- document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>result(list[+b.dataset.i],true));bind('return',()=>prev==='result'&&old?result(old,false):prev==='form'?form():home())}
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>result(list[+b.dataset.i],true));bind('return',()=>prev==='result'&&old?result(old,false):prev==='form'?form():prev==='tarotForm'?tarotForm():prev==='shuffle'?shuffleTarot():home())}
 home();
 if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});

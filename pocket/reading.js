@@ -70,6 +70,16 @@
       cardText: `今日の一枚は「${r.today.card.n}」。テーマは「${r.today.card.w}」。今回は「${card[1]}」に光を当てています。${card[0]} 未来の出来事や相手の気持ちを断定するものではありません。`
     };
   }
+  function interpretDraw(card, topic, feeling) {
+    const [meaning, , nextStep] = cards[card.n];
+    const theme = topics[topic];
+    return {
+      cardText: meaning,
+      action: `「${nextStep}」が、このカードからのヒント。まずは${theme[feeling]}のはどうでしょう。`,
+      question: theme.question
+    };
+  }
   root.interpret = interpret;
+  root.interpretDraw = interpretDraw;
   if (typeof module !== 'undefined' && module.exports) module.exports = { interpret };
 })(typeof window !== 'undefined' ? window : globalThis);
