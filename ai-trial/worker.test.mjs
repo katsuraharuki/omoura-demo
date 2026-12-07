@@ -35,3 +35,35 @@ test('hard trial cap never retries the model, and high-risk text is not transfer
  for(let i=0;i<24;i++)assert.equal((await limit.fetch()).status,204);
  assert.equal((await limit.fetch()).status,429);
 });
+test('public AI accepts consent without an invitation and disables Gemma thinking', async () => {
+ const publicEnv = {...env, PUBLIC_CHAT:'true', VISITOR_RATE:{limit:async()=>({success:true})}};
+ const request = new Request('https://local.test/chat', {
+  method:'POST', headers:{origin,'content-type':'application/json'},
+  body:JSON.stringify({...valid,consent:true})
+ });
+ const response = await app.fetch(request, publicEnv);
+ assert.equal(response.status, 200);
+ assert.equal((await response.json()).reply, '青いしおりの話、覚えているよ。');
+ assert.equal(captured.at(-1).options.chat_template_kwargs.enable_thinking, false);
+});
+
+test('public AI does not use the shared quota without consent or beyond the visitor rate limit', async () => {
+ const base = {...env, PUBLIC_CHAT:'true'};
+ const before = claims;
+ assert.equal((await app.fetch(make(valid), {...base,VISITOR_RATE:{limit:async()=>({success:true})}})).status, 400);
+ assert.equal((await app.fetch(make({...valid,consent:true}), {...base,VISITOR_RATE:{limit:async()=>({success:false})}})).status, 429);
+ assert.equal(claims, before);
+});
+
+test('public daily quota limits model calls and starts a fresh counter on the next UTC day', async (t) => {
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-07T23:59:58Z')});
+ const counters = new Map();
+ const limit = new TrialLimit({storage:{transaction:callback=>callback({
+  get:async key=>counters.get(key), put:async(key,value)=>counters.set(key,value)
+ })}});
+ const claim = () => limit.fetch(new Request('https://limit.internal/public',{method:'POST'}));
+ for (let index=0; index<100; index++) assert.equal((await claim()).status,204);
+ assert.equal((await claim()).status,429);
+ t.mock.timers.tick(3000);
+ assert.equal((await claim()).status,204);
+});

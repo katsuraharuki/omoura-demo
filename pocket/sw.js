@@ -1,5 +1,5 @@
-const version='omoura-pocket-chat-preview-v1';
-const files=['./','./index.html','./style.css','./fortune.js','./reading.js','./app.js','./chat.html','./chat.js','./chat-data.js','./icon.png','./icon512.png','./manifest.webmanifest',...['yoru','shion','asahi','sumire','hina','kai','nagi'].map(g=>'./img/'+g+'.jpg')];
+const version='omoura-pocket-ai-chat-v1';
+const files=['./','./index.html','./style.css','./fortune.js','./reading.js','./app.js','./chat.html','./chat.js','./chat-data.js','./ai-chat.html','./ai-chat-config.js','./ai-preview.js','./icon.png','./icon512.png','./manifest.webmanifest',...['yoru','shion','asahi','sumire','hina','kai','nagi'].map(g=>'./img/'+g+'.jpg')];
 const urls=new Set(files.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
@@ -8,7 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
- for(const k of await caches.keys())if(['omoura-pocket-1206-v1','omoura-pocket-7-v2'].includes(k))await caches.delete(k);
+ for(const k of await caches.keys())if(['omoura-pocket-1206-v1','omoura-pocket-7-v2','omoura-pocket-chat-preview-v1'].includes(k))await caches.delete(k);
 })()));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||!urls.has(event.request.url))return;

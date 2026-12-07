@@ -20,3 +20,33 @@ class_name = "TrialLimit"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TrialLimit"]
+
+[env.public]
+name = "omoura-ai-chat"
+workers_dev = true
+preview_urls = false
+
+[env.public.observability]
+enabled = false
+
+[env.public.ai]
+binding = "AI"
+
+[env.public.vars]
+PUBLIC_CHAT = "true"
+
+[[env.public.durable_objects.bindings]]
+name = "LIMIT"
+class_name = "TrialLimit"
+
+[[env.public.migrations]]
+tag = "v1"
+new_sqlite_classes = ["TrialLimit"]
+
+[[env.public.ratelimits]]
+name = "VISITOR_RATE"
+namespace_id = "27120701"
+
+[env.public.ratelimits.simple]
+limit = 8
+period = 60
