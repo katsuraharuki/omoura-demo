@@ -67,3 +67,4 @@ header{padding:6px 0}main{padding-top:15px}.cast{gap:8px;margin:16px 0}.portrait
 }
 
 .match h1{font-size:clamp(1.55rem,7vw,2.2rem)}.match label:not(.check){display:block;margin:12px 0}.match input[type=date],.match select{display:block;box-sizing:border-box;width:100%;min-width:0;margin:6px 0 12px;padding:10px;font-size:16px;border-radius:8px;border:1px solid #625371;background:#262038;color:#f7edf7;color-scheme:dark}.match [hidden]{display:none}.match #match-error:empty{display:none}.match #match-result{scroll-margin-top:72px}.match .check{align-items:flex-start}
+.match textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;font:inherit;line-height:1.7;color:inherit;background:transparent;border:1px solid #ffffff33;border-radius:12px}
