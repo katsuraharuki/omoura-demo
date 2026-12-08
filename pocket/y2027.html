@@ -1,11 +1,13 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>おもウラ｜2027年の運勢</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="back" href="./">‹ おもウラに戻る</a></header><main class="match"><p class="eyebrow">✧ おもウラ ／ 2027年の運勢</p><h1>あなたの2027年は<br>どんな年？</h1><p>生まれた日から、四柱推命の10の運気のどれが巡るかを読みます。</p>
-<form id="year-form" class="panel"><label>生年月日<input id="birth" type="date" min="1920-01-01" required></label><label class="check"><input type="checkbox" required>16歳以上です。16・17歳の場合は保護者の同意を得ています。</label><p class="sub">入力した日付はこの端末だけで計算し、送信・保存しません。</p><button class="primary" type="submit">2027年の運気を見る</button><p id="year-error" role="alert"></p></form>
-
-<section class="panel" id="year-result" hidden tabindex="-1"><p class="eyebrow">2027年（2/4〜2028/2/3）のあなたの運気</p><h2 id="star"></h2><h3 id="theme"></h3><p id="overall"></p><p class="sub">23時以降の生まれは、占い方によって結果が変わることがあります。占いは娯楽です。</p></section>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#191627"><title>おもウラ｜占い師に2027年を見てもらう</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="back" href="./">‹ おもウラに戻る</a></header><main class="match y27"><p class="eyebrow">✧ おもウラ ／ 2027年の運勢</p>
+<div class="profile"><img class="avatar" id="face" alt="" src="img/yoru.jpg"><div><h1 id="guide-name">ヨル</h1><p class="sub" id="guide-role"></p></div></div>
+<div class="who" id="cast" aria-label="占い師を選ぶ"></div>
+<ol class="thread" id="thread" role="log" aria-label="会話"></ol>
+<form class="reply" id="birth-form" hidden><label>生年月日<input id="birth" type="date" min="1920-01-01" required></label><label class="check"><input type="checkbox" required>16歳以上です。16・17歳の場合は保護者の同意を得ています。</label><button class="primary" type="submit">伝える</button><p class="error" id="year-error" role="alert"></p></form>
+<div class="reply chips" id="chips" hidden></div>
+<p class="sub">返事は用意した文章で、生成AIは使いません。入力した内容は送信・保存しません。占いは娯楽です。</p>
 
 <section class="panel" id="offer" hidden><h2>12か月の鑑定書</h2><p>あなたの悩みを1つ、監修の占い師が読んで答えます。</p><ul><li>12か月それぞれの、やることと気をつけること</li><li>あなたの相談への答えと、動く月</li><li>今週できる一歩／お届け後7日以内の質問1回</li></ul>
-<details><summary>回答の例を見る（架空の相談）</summary><p class="sub">相談「気になる人を、こちらから誘っていい？」</p><p>返事が続いているなら、誘ってみて大丈夫だと読みます。おすすめは4月。言葉が鋭くなりやすい月なので、相手が気軽に断れる誘い方に。次の山は9月です。</p></details>
 <form id="order-form"><label>お名前（ニックネーム可）<input id="name" maxlength="20" required></label><label for="topic">相談のテーマ</label><select id="topic"><option>恋愛・相性</option><option>仕事</option><option>お金</option><option>人間関係</option></select><label>相談の内容（いまの状況・いつまでに・迷っていること）<textarea id="question" maxlength="300" rows="5" required></textarea></label><label class="check"><input type="checkbox" required>18歳以上です。</label><p class="sub">仮の価格 2,980円。ここでは支払いも送信もされません。できた申込文を、案内してくれた人に送ってください。</p><button class="primary" type="submit">申込文を作る</button></form>
 <div id="order-done" hidden><label>申込文<textarea id="order-text" rows="8" readonly></textarea></label><button type="button" class="primary" id="copy">コピーする</button><p id="copied" role="status"></p></div></section></main>
 <script src="y2027.js" defer></script></body></html>
