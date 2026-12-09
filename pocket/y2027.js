@@ -55,9 +55,18 @@ function say(items, then) {
     if (!item) { then(); return; }
     const li = document.createElement('li');
     if (typeof item === 'string') li.textContent = item;
-    else { li.className = 'card'; li.append(make('small', item[0]), make('b', item[1]), make('p', item[2] || '')); }
+    else {
+      li.className = 'card';
+      li.append(make('small', item[0]), make('b', item[1]));
+      if (item[2]) li.append(make('p', item[2]));
+      if (item[3]) {
+        const details = make('details', '', 'year-method');
+        details.append(make('summary', '占いの見方'), make('p', item[3]));
+        li.append(details);
+      }
+    }
     $('thread').append(li);
-    li.scrollIntoView({ block: 'nearest' });
+    if (birth) li.scrollIntoView({ block: 'nearest' });
     setTimeout(next, 600);
   };
   next();
@@ -77,6 +86,7 @@ const askTopic = () => chips(TOPICS.map((t, i) => [t, () => {
 
 function start(key) {
   id = key; turn++; birth = star = '';
+  $('year-profile').dataset.id = id;
   $('face').src = 'img/' + id + '.jpg';
   $('guide-name').textContent = line(0);
   $('guide-role').textContent = line(1);
@@ -97,7 +107,7 @@ $('birth-form').onsubmit = e => {
   birth = $('birth').value;
   star = tsuhen(dayStem(+m[1], +m[2], +m[3]), STEMS.indexOf('丁'));
   you(`${+m[1]}年${+m[2]}月${+m[3]}日`);
-  say([line(4), line(5), ['四柱推命で見た2027年（2/4〜）', star + '　' + YEAR[star][0]], line(6)], askTopic);
+  say([line(4), line(5), ['2027年のテーマ', YEAR[star][0], '', '四柱推命で見る2027年（2月4日〜）：' + star], line(6)], askTopic);
 };
 
 $('order-form').onsubmit = e => {
